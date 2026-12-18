@@ -35,7 +35,7 @@ const MAP = [
  ],
  [
   "#story .step.homepage h1",
-  "Does your website <span class=\"nw\">look like <span class=\"w-pink\">a&nbsp;template</span></span> copied <span class=\"w-purple\">from&nbsp;the&nbsp;internet?</span>"
+  "Does your website <span class=\"nw\">look like <span class=\"w-pink\">a&nbsp;template</span></span> copied <span class=\"w-purple\">from the internet?</span>"
  ],
  [
   "#story .step.homepage p.lead",
