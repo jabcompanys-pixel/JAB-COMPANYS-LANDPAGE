@@ -1,0 +1,57 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head><meta name="referrer" content="no-referrer"><style id="jab-pv-style">#template-bar{display:none!important}html{scrollbar-width:none!important;-ms-overflow-style:none!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}a,button,input,select,textarea,label,summary,[onclick]{pointer-events:none!important;cursor:default!important}</style><script id="jab-pv-bridge">(function(){if(window.__jabPvBridge)return;window.__jabPvBridge=true;var target=0,cur=0,raf=null,repAt=0;function maxY(){var d=document.scrollingElement||document.documentElement||document.body;return Math.max(0,(d?d.scrollHeight:0)-window.innerHeight);}function apply(){try{window.scrollTo(0,cur);}catch(e){}}function report(){try{window.parent.postMessage({__jab:"state",y:Math.round(cur),target:Math.round(target),maxY:Math.round(maxY())},"*");}catch(e){}}function reportThrottled(){var n=Date.now();if(n-repAt>80){repAt=n;report();}}function tick(){raf=null;var diff=target-cur;if(Math.abs(diff)<0.4){cur=target;apply();report();return;}cur+=diff*0.2;apply();reportThrottled();raf=requestAnimationFrame(tick);}function start(){if(raf==null)raf=requestAnimationFrame(tick);}function setTarget(v){target=Math.max(0,Math.min(maxY(),v));start();}function clampTarget(){target=Math.max(0,Math.min(maxY(),target));}window.addEventListener("scroll",function(){if(raf==null){target=window.scrollY;cur=target;reportThrottled();}},{passive:true});window.addEventListener("message",function(ev){if(ev.source!==window.parent)return;var m=ev.data;if(!m||m.__jab!=="cmd")return;if(m.cmd==="scrollBy"){setTarget(target+(Number(m.d)||0));}else if(m.cmd==="scrollTo"){setTarget(Number(m.y)||0);}else if(m.cmd==="page"){setTarget(target+(Number(m.dir)||1)*window.innerHeight*0.85);}else if(m.cmd==="home"){setTarget(0);}else if(m.cmd==="end"){setTarget(maxY());}else if(m.cmd==="jump"){target=cur=Math.max(0,Math.min(maxY(),Number(m.y)||0));apply();report();}});function clean(){try{var im=document.images||[];for(var i=0;i<im.length;i++){(function(x){function hide(){x.style.visibility="hidden";}if(x.complete&&x.naturalWidth===0)hide();else x.addEventListener("error",hide,{once:true});})(im[i]);}}catch(e){}try{var as=document.querySelectorAll("a[target]");for(var j=0;j<as.length;j++)as[j].removeAttribute("target");}catch(e){}}function block(ev){var t=ev.target;if(t&&t.closest&&t.closest("a,button,input,select,textarea,label,summary,[onclick],form")){ev.preventDefault();ev.stopPropagation();}}document.addEventListener("click",block,true);document.addEventListener("submit",function(e){e.preventDefault();e.stopPropagation();},true);document.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){e.preventDefault();},true);function ready(){target=cur=window.scrollY||0;clean();report();}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(ready,60);});}else{setTimeout(ready,60);}window.addEventListener("load",function(){setTimeout(ready,120);});window.addEventListener("resize",function(){clampTarget();report();});})();</script>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<title>Flot Examples: Basic Usage</title>
+	<link href="../examples.css" rel="stylesheet" type="text/css">
+	<!--[if lte IE 8]><script language="javascript" type="text/javascript" src="../../excanvas.min.js"></script><![endif]-->
+	<script language="javascript" type="text/javascript" src="../../jquery.js"></script>
+	<script language="javascript" type="text/javascript" src="../../jquery.flot.js"></script>
+	<script type="text/javascript">
+
+	$(function() {
+
+		var d1 = [];
+		for (var i = 0; i < 14; i += 0.5) {
+			d1.push([i, Math.sin(i)]);
+		}
+
+		var d2 = [[0, 3], [4, 8], [8, 5], [9, 13]];
+
+		// A null signifies separate line segments
+
+		var d3 = [[0, 12], [7, 12], null, [7, 2.5], [12, 2.5]];
+
+		$.plot("#placeholder", [ d1, d2, d3 ]);
+
+		// Add the Flot version string to the footer
+
+		$("#footer").prepend("Flot " + $.plot.version + " &ndash; ");
+	});
+
+	</script>
+</head>
+<body>
+
+	<div id="header">
+		<h2>Basic Usage</h2>
+	</div>
+
+	<div id="content">
+
+		<div class="demo-container">
+			<div id="placeholder" class="demo-placeholder"></div>
+		</div>
+
+		<p>You don't have to do much to get an attractive plot.  Create a placeholder, make sure it has dimensions (so Flot knows at what size to draw the plot), then call the plot function with your data.</p>
+
+		<p>The axes are automatically scaled.</p>
+
+	</div>
+
+	<div id="footer">
+		Copyright &copy; 2007 - 2014 IOLA and Ole Laursen
+	</div>
+
+</body>
+</html>

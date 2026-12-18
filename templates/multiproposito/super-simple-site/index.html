@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head><meta name="referrer" content="no-referrer"><style id="jab-pv-style">#template-bar{display:none!important}html{scrollbar-width:none!important;-ms-overflow-style:none!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}a,button,input,select,textarea,label,summary,[onclick]{pointer-events:none!important;cursor:default!important}</style><script id="jab-pv-bridge">(function(){if(window.__jabPvBridge)return;window.__jabPvBridge=true;var target=0,cur=0,raf=null,repAt=0;function maxY(){var d=document.scrollingElement||document.documentElement||document.body;return Math.max(0,(d?d.scrollHeight:0)-window.innerHeight);}function apply(){try{window.scrollTo(0,cur);}catch(e){}}function report(){try{window.parent.postMessage({__jab:"state",y:Math.round(cur),target:Math.round(target),maxY:Math.round(maxY())},"*");}catch(e){}}function reportThrottled(){var n=Date.now();if(n-repAt>80){repAt=n;report();}}function tick(){raf=null;var diff=target-cur;if(Math.abs(diff)<0.4){cur=target;apply();report();return;}cur+=diff*0.2;apply();reportThrottled();raf=requestAnimationFrame(tick);}function start(){if(raf==null)raf=requestAnimationFrame(tick);}function setTarget(v){target=Math.max(0,Math.min(maxY(),v));start();}function clampTarget(){target=Math.max(0,Math.min(maxY(),target));}window.addEventListener("scroll",function(){if(raf==null){target=window.scrollY;cur=target;reportThrottled();}},{passive:true});window.addEventListener("message",function(ev){if(ev.source!==window.parent)return;var m=ev.data;if(!m||m.__jab!=="cmd")return;if(m.cmd==="scrollBy"){setTarget(target+(Number(m.d)||0));}else if(m.cmd==="scrollTo"){setTarget(Number(m.y)||0);}else if(m.cmd==="page"){setTarget(target+(Number(m.dir)||1)*window.innerHeight*0.85);}else if(m.cmd==="home"){setTarget(0);}else if(m.cmd==="end"){setTarget(maxY());}else if(m.cmd==="jump"){target=cur=Math.max(0,Math.min(maxY(),Number(m.y)||0));apply();report();}});function clean(){try{var im=document.images||[];for(var i=0;i<im.length;i++){(function(x){function hide(){x.style.visibility="hidden";}if(x.complete&&x.naturalWidth===0)hide();else x.addEventListener("error",hide,{once:true});})(im[i]);}}catch(e){}try{var as=document.querySelectorAll("a[target]");for(var j=0;j<as.length;j++)as[j].removeAttribute("target");}catch(e){}}function block(ev){var t=ev.target;if(t&&t.closest&&t.closest("a,button,input,select,textarea,label,summary,[onclick],form")){ev.preventDefault();ev.stopPropagation();}}document.addEventListener("click",block,true);document.addEventListener("submit",function(e){e.preventDefault();e.stopPropagation();},true);document.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){e.preventDefault();},true);function ready(){target=cur=window.scrollY||0;clean();report();}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(ready,60);});}else{setTimeout(ready,60);}window.addEventListener("load",function(){setTimeout(ready,120);});window.addEventListener("resize",function(){clampTarget();report();});})();</script>
+<link href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <h1>My Website</h1>
+  <p>Resize the browser window to see the effect.</p>
+</div>
+
+<div class="topnav">
+  <a href="#">Link</a>
+  <a href="#">Link</a>
+  <a href="#">Link</a>
+  <a href="#" style="float:right">Link</a>
+</div>
+
+<div class="row">
+  <div class="leftcolumn">
+    <div class="card">
+      <h2>TITLE HEADING</h2>
+      <h5>Title description, Dec 7, 2017</h5>
+      <div class="fakeimg" style="height:200px;">Image</div>
+      <p>Some text..</p>
+      <p>Sunt in culpa qui officia deserunt mollit anim id est laborum consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
+    </div>
+    <div class="card">
+      <h2>TITLE HEADING</h2>
+      <h5>Title description, Sep 2, 2017</h5>
+      <div class="fakeimg" style="height:200px;">Image</div>
+      <p>Some text..</p>
+      <p>Sunt in culpa qui officia deserunt mollit anim id est laborum consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.</p>
+    </div>
+  </div>
+  <div class="rightcolumn">
+    <div class="card">
+      <h2>About Me</h2>
+      <div class="fakeimg" style="height:100px;">Image</div>
+      <p>Some text about me in culpa qui officia deserunt mollit anim..</p>
+    </div>
+    <div class="card">
+      <h3>Popular Post</h3>
+      <div class="fakeimg"><p>Image</p></div>
+      <div class="fakeimg"><p>Image</p></div>
+      <div class="fakeimg"><p>Image</p></div>
+    </div>
+    <div class="card">
+      <h3>Follow Me</h3>
+      <p>Some text..</p>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <h2>Footer</h2>
+</div>
+
+</body>
+</html>

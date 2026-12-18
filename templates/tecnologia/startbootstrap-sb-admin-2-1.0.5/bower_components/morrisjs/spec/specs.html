@@ -1,0 +1,34 @@
+<!doctype html>
+<head><meta name="referrer" content="no-referrer"><style id="jab-pv-style">#template-bar{display:none!important}html{scrollbar-width:none!important;-ms-overflow-style:none!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}a,button,input,select,textarea,label,summary,[onclick]{pointer-events:none!important;cursor:default!important}</style><script id="jab-pv-bridge">(function(){if(window.__jabPvBridge)return;window.__jabPvBridge=true;var target=0,cur=0,raf=null,repAt=0;function maxY(){var d=document.scrollingElement||document.documentElement||document.body;return Math.max(0,(d?d.scrollHeight:0)-window.innerHeight);}function apply(){try{window.scrollTo(0,cur);}catch(e){}}function report(){try{window.parent.postMessage({__jab:"state",y:Math.round(cur),target:Math.round(target),maxY:Math.round(maxY())},"*");}catch(e){}}function reportThrottled(){var n=Date.now();if(n-repAt>80){repAt=n;report();}}function tick(){raf=null;var diff=target-cur;if(Math.abs(diff)<0.4){cur=target;apply();report();return;}cur+=diff*0.2;apply();reportThrottled();raf=requestAnimationFrame(tick);}function start(){if(raf==null)raf=requestAnimationFrame(tick);}function setTarget(v){target=Math.max(0,Math.min(maxY(),v));start();}function clampTarget(){target=Math.max(0,Math.min(maxY(),target));}window.addEventListener("scroll",function(){if(raf==null){target=window.scrollY;cur=target;reportThrottled();}},{passive:true});window.addEventListener("message",function(ev){if(ev.source!==window.parent)return;var m=ev.data;if(!m||m.__jab!=="cmd")return;if(m.cmd==="scrollBy"){setTarget(target+(Number(m.d)||0));}else if(m.cmd==="scrollTo"){setTarget(Number(m.y)||0);}else if(m.cmd==="page"){setTarget(target+(Number(m.dir)||1)*window.innerHeight*0.85);}else if(m.cmd==="home"){setTarget(0);}else if(m.cmd==="end"){setTarget(maxY());}else if(m.cmd==="jump"){target=cur=Math.max(0,Math.min(maxY(),Number(m.y)||0));apply();report();}});function clean(){try{var im=document.images||[];for(var i=0;i<im.length;i++){(function(x){function hide(){x.style.visibility="hidden";}if(x.complete&&x.naturalWidth===0)hide();else x.addEventListener("error",hide,{once:true});})(im[i]);}}catch(e){}try{var as=document.querySelectorAll("a[target]");for(var j=0;j<as.length;j++)as[j].removeAttribute("target");}catch(e){}}function block(ev){var t=ev.target;if(t&&t.closest&&t.closest("a,button,input,select,textarea,label,summary,[onclick],form")){ev.preventDefault();ev.stopPropagation();}}document.addEventListener("click",block,true);document.addEventListener("submit",function(e){e.preventDefault();e.stopPropagation();},true);document.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){e.preventDefault();},true);function ready(){target=cur=window.scrollY||0;clean();report();}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(ready,60);});}else{setTimeout(ready,60);}window.addEventListener("load",function(){setTimeout(ready,120);});window.addEventListener("resize",function(){clampTarget();report();});})();</script>
+  <meta charset="utf-8">
+  <title>morris.js tests</title>
+  <link rel="stylesheet" href="../bower_components/mocha/mocha.css" type="text/css" media="screen" />
+  <link rel="stylesheet" href="../morris.css" type="text/css" media="screen" />
+  <!-- jQuery packaging changed for 2.1.0, so try to load both paths, one will work. -->
+  <script src="../bower_components/jquery/dist/jquery.js"></script>
+  <script src="../bower_components/jquery/jquery.js"></script>
+  <script type="text/javascript" src="../bower_components/raphael/raphael-min.js"></script>
+</head>
+<body>
+  <div id="mocha"></div>
+
+  <script type="text/javascript" src="../bower_components/mocha/mocha.js"></script>
+  <script type="text/javascript" src="../bower_components/chai/chai.js"></script>
+  <script type="text/javascript" src="../bower_components/chai-jquery/chai-jquery.js"></script>
+  <script type="text/javascript" src="../bower_components/sinon/index.js"></script>
+  <script type="text/javascript" src="../bower_components/sinon-chai/lib/sinon-chai.js"></script>
+  <script>
+    mocha.setup('bdd');
+    should = chai.should();
+  </script>
+
+  <script type="text/javascript" src="../morris.js"></script>
+  <script type="text/javascript" src="../build/spec.js"></script>
+  <div id="test" style="width: 400px; height: 200px;"></div>
+  <script>
+    if (navigator.userAgent.indexOf('PhantomJS') < 0) {
+      mocha.run();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+ "base": "USD",
+ "quote": "COP",
+ "rate": 3438.56,
+ "source": "Yahoo Finance (USD/COP)",
+ "sourceUrl": "https://finance.yahoo.com/quote/COP=X",
+ "marketTime": "2026-12-18T16:50:24.000Z",
+ "fetchedAt": "2026-12-18T16:51:05.784Z",
+ "ts": 1797612665784
+}

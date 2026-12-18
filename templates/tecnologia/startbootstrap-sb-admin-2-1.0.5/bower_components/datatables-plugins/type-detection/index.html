@@ -1,0 +1,30 @@
+<meta name="referrer" content="no-referrer"><style id="jab-pv-style">#template-bar{display:none!important}html{scrollbar-width:none!important;-ms-overflow-style:none!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}a,button,input,select,textarea,label,summary,[onclick]{pointer-events:none!important;cursor:default!important}</style><script id="jab-pv-bridge">(function(){if(window.__jabPvBridge)return;window.__jabPvBridge=true;var target=0,cur=0,raf=null,repAt=0;function maxY(){var d=document.scrollingElement||document.documentElement||document.body;return Math.max(0,(d?d.scrollHeight:0)-window.innerHeight);}function apply(){try{window.scrollTo(0,cur);}catch(e){}}function report(){try{window.parent.postMessage({__jab:"state",y:Math.round(cur),target:Math.round(target),maxY:Math.round(maxY())},"*");}catch(e){}}function reportThrottled(){var n=Date.now();if(n-repAt>80){repAt=n;report();}}function tick(){raf=null;var diff=target-cur;if(Math.abs(diff)<0.4){cur=target;apply();report();return;}cur+=diff*0.2;apply();reportThrottled();raf=requestAnimationFrame(tick);}function start(){if(raf==null)raf=requestAnimationFrame(tick);}function setTarget(v){target=Math.max(0,Math.min(maxY(),v));start();}function clampTarget(){target=Math.max(0,Math.min(maxY(),target));}window.addEventListener("scroll",function(){if(raf==null){target=window.scrollY;cur=target;reportThrottled();}},{passive:true});window.addEventListener("message",function(ev){if(ev.source!==window.parent)return;var m=ev.data;if(!m||m.__jab!=="cmd")return;if(m.cmd==="scrollBy"){setTarget(target+(Number(m.d)||0));}else if(m.cmd==="scrollTo"){setTarget(Number(m.y)||0);}else if(m.cmd==="page"){setTarget(target+(Number(m.dir)||1)*window.innerHeight*0.85);}else if(m.cmd==="home"){setTarget(0);}else if(m.cmd==="end"){setTarget(maxY());}else if(m.cmd==="jump"){target=cur=Math.max(0,Math.min(maxY(),Number(m.y)||0));apply();report();}});function clean(){try{var im=document.images||[];for(var i=0;i<im.length;i++){(function(x){function hide(){x.style.visibility="hidden";}if(x.complete&&x.naturalWidth===0)hide();else x.addEventListener("error",hide,{once:true});})(im[i]);}}catch(e){}try{var as=document.querySelectorAll("a[target]");for(var j=0;j<as.length;j++)as[j].removeAttribute("target");}catch(e){}}function block(ev){var t=ev.target;if(t&&t.closest&&t.closest("a,button,input,select,textarea,label,summary,[onclick],form")){ev.preventDefault();ev.stopPropagation();}}document.addEventListener("click",block,true);document.addEventListener("submit",function(e){e.preventDefault();e.stopPropagation();},true);document.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){e.preventDefault();},true);function ready(){target=cur=window.scrollY||0;clean();report();}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(ready,60);});}else{setTimeout(ready,60);}window.addEventListener("load",function(){setTimeout(ready,120);});window.addEventListener("resize",function(){clampTarget();report();});})();</script>
+<h2>Type detection</h2>
+
+<p>When a DataTable is initialised, each column is scanned automatically for the type of data it contains, which in turn allows DataTables to apply the require type of sorting function. There are three built-in types (string, date and numeric) but this can readily be expanded using the functions below. This can make installed a sorting plug-in much easier since you need not specify the <a href="/usage/columns#sType">sType</a> for the column - it will be picked up automatically.</p>
+<ul>
+	<li><a href="#how_to">How to use DataTables plug-in type detection functions</a></li>
+	<li><a href="#functions">Plug-in type detection functions</a></li>
+</ul>
+
+
+<a name="how_to"></a>
+<h3>How to use DataTables plug-in type detection functions</h3>
+
+<p>To use of one of the plug-in type detections functions below, you simply need to include it and its counterpart sorting function, in the Javascript available for your page, after you load the DataTables library, but before you initialise the DataTable. Then all you need to do is initialise the DataTable and the type will be automatically detected. As an example the code below makes use of the <a href="#numeric_comma">numeric comma</a> type detection and sorting functions, saved into two different files for clarity (<a href="/examples/plug-ins/sorting_plugin.html">live example</a>):</p>
+
+<pre class="brush: html">&lt;script type="text/javascript" src="jquery.dataTables.js"&gt;&lt;/script&gt;
+&lt;script type="text/javascript" src="dataTables.numericCommaSort.js"&gt;&lt;/script&gt;
+&lt;script type="text/javascript" src="dataTables.numericCommaTypeDetect.js"&gt;&lt;/script&gt;
+&lt;script type="text/javascript"&gt;
+	$(document).ready(function() {
+		$('#example').dataTable();
+	} );
+&lt;/script&gt;
+</pre>
+				
+				
+<a name="functions"></a>
+<h3>Plug-in type detection functions</h3>
+
+include(`build.1.inc')

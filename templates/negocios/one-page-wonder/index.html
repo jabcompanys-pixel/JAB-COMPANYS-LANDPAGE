@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head><meta name="referrer" content="no-referrer"><style id="jab-pv-style">#template-bar{display:none!important}html{scrollbar-width:none!important;-ms-overflow-style:none!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}a,button,input,select,textarea,label,summary,[onclick]{pointer-events:none!important;cursor:default!important}</style><script id="jab-pv-bridge">(function(){if(window.__jabPvBridge)return;window.__jabPvBridge=true;var target=0,cur=0,raf=null,repAt=0;function maxY(){var d=document.scrollingElement||document.documentElement||document.body;return Math.max(0,(d?d.scrollHeight:0)-window.innerHeight);}function apply(){try{window.scrollTo(0,cur);}catch(e){}}function report(){try{window.parent.postMessage({__jab:"state",y:Math.round(cur),target:Math.round(target),maxY:Math.round(maxY())},"*");}catch(e){}}function reportThrottled(){var n=Date.now();if(n-repAt>80){repAt=n;report();}}function tick(){raf=null;var diff=target-cur;if(Math.abs(diff)<0.4){cur=target;apply();report();return;}cur+=diff*0.2;apply();reportThrottled();raf=requestAnimationFrame(tick);}function start(){if(raf==null)raf=requestAnimationFrame(tick);}function setTarget(v){target=Math.max(0,Math.min(maxY(),v));start();}function clampTarget(){target=Math.max(0,Math.min(maxY(),target));}window.addEventListener("scroll",function(){if(raf==null){target=window.scrollY;cur=target;reportThrottled();}},{passive:true});window.addEventListener("message",function(ev){if(ev.source!==window.parent)return;var m=ev.data;if(!m||m.__jab!=="cmd")return;if(m.cmd==="scrollBy"){setTarget(target+(Number(m.d)||0));}else if(m.cmd==="scrollTo"){setTarget(Number(m.y)||0);}else if(m.cmd==="page"){setTarget(target+(Number(m.dir)||1)*window.innerHeight*0.85);}else if(m.cmd==="home"){setTarget(0);}else if(m.cmd==="end"){setTarget(maxY());}else if(m.cmd==="jump"){target=cur=Math.max(0,Math.min(maxY(),Number(m.y)||0));apply();report();}});function clean(){try{var im=document.images||[];for(var i=0;i<im.length;i++){(function(x){function hide(){x.style.visibility="hidden";}if(x.complete&&x.naturalWidth===0)hide();else x.addEventListener("error",hide,{once:true});})(im[i]);}}catch(e){}try{var as=document.querySelectorAll("a[target]");for(var j=0;j<as.length;j++)as[j].removeAttribute("target");}catch(e){}}function block(ev){var t=ev.target;if(t&&t.closest&&t.closest("a,button,input,select,textarea,label,summary,[onclick],form")){ev.preventDefault();ev.stopPropagation();}}document.addEventListener("click",block,true);document.addEventListener("submit",function(e){e.preventDefault();e.stopPropagation();},true);document.addEventListener("keydown",function(e){if(e.key==="Tab"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){e.preventDefault();},true);function ready(){target=cur=window.scrollY||0;clean();report();}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){setTimeout(ready,60);});}else{setTimeout(ready,60);}window.addEventListener("load",function(){setTimeout(ready,120);});window.addEventListener("resize",function(){clampTarget();report();});})();</script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Basic Company Template for Bootstrap 3</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="css/bootstrap.css" rel="stylesheet">
+
+    <!-- Custom CSS for the 'One Page Wonder' Template -->
+    <link href="css/one-page-wonder.css" rel="stylesheet">
+  </head>
+
+  <body>
+
+    <nav class="navbar navbar-fixed-top navbar-inverse" role="navigation">
+      <div class="container">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-ex1-collapse">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+          <a class="navbar-brand" href="index.php">Start Bootstrap</a>
+        </div>
+
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse navbar-ex1-collapse">
+          <ul class="nav navbar-nav">
+            <li><a href="#about">About</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div><!-- /.navbar-collapse -->
+      </div><!-- /.container -->
+    </nav>
+
+    <div class="header-image">
+
+      <div class="headline">
+        <div class="container">
+          <h1>One Page Wonder</h1>
+          <h2>Will Knock Your Socks Off</h2>
+        </div>
+      </div>
+
+    </div><!-- /header-image -->
+
+    <div class="container">
+
+      <!-- START THE FEATURETTES -->
+
+      <hr class="featurette-divider">
+
+      <div class="featurette" id="about">
+        <img class="featurette-image img-circle img-responsive pull-right" src="https://placehold.it/500x500">
+        <h2 class="featurette-heading">This First Heading <span class="text-muted">Will Catch Your Eye</span></h2>
+        <p class="lead">Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur. Fusce dapibus, tellus ac cursus commodo.</p>
+      </div>
+
+      <hr class="featurette-divider">
+
+      <div class="featurette" id="services">
+        <img class="featurette-image img-circle img-responsive pull-left" src="https://placecreature.com/500/500">
+        <h2 class="featurette-heading">The Second Heading <span class="text-muted">Is Pretty Cool Too.</span></h2>
+        <p class="lead">Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur. Fusce dapibus, tellus ac cursus commodo.</p>
+      </div>
+
+      <hr class="featurette-divider">
+
+      <div class="featurette" id="contact">
+        <img class="featurette-image img-circle img-responsive pull-right" src="https://placecreature.com/500/500">
+        <h2 class="featurette-heading">The Third Heading <span class="text-muted">Will Seal the Deal.</span></h2>
+        <p class="lead">Donec ullamcorper nulla non metus auctor fringilla. Vestibulum id ligula porta felis euismod semper. Praesent commodo cursus magna, vel scelerisque nisl consectetur. Fusce dapibus, tellus ac cursus commodo.</p>
+      </div>
+
+      <!-- /END THE FEATURETTES -->
+
+      <hr>
+
+      <!-- FOOTER -->
+      <footer>
+        <p>Copyright &copy; Company 2013</p>
+      </footer>
+      <!-- /END OF FOOTER -->
+
+    </div><!-- /container -->
+
+    <!-- JavaScript -->
+    <script src="js/jquery-1.10.2.js"></script>
+    <script src="js/bootstrap.js"></script>
+
+  </body>
+
+</html>
