@@ -528,10 +528,10 @@ footer .logo{font-size:1.3rem}
   #catalogo .tpl-card .btn{padding:3px 5px;font-size:.5rem;white-space:normal;line-height:1.18}
   #catalogo .tpl-meta{gap:3px;justify-content:center;flex-direction:column}
 }
-/* ── Pista "Desliza arriba" dentro de las tarjetas de los pasos 01 y 02 ── */
-.step .card .hint{margin-top:18px;display:inline-flex;align-items:center;gap:9px;font-size:.86rem;letter-spacing:.18em;color:var(--green);
+/* ── Pista "Desliza arriba" en los pasos 01 y 02: texto y DEBAJO las flechitas en V ── */
+.step .card .hint{margin-top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:.86rem;letter-spacing:.18em;line-height:1.1;color:var(--green);
   text-shadow:0 0 14px rgba(0,190,103,.75),0 0 30px rgba(0,190,103,.35);text-align:left;text-transform:uppercase}
-.step .card .hint .chev{width:19px;height:32px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+.step .card .hint .chev{width:22px;height:38px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
   filter:drop-shadow(0 0 5px rgba(0,190,103,.9)) drop-shadow(0 0 12px rgba(0,190,103,.5));transform:rotate(180deg)}
 .step .card .hint .chev polyline{animation:chevBlink 1s step-end infinite}
 .step .card .hint .chev polyline:nth-child(1){animation-delay:0s}
@@ -561,11 +561,17 @@ footer .logo{font-size:1.3rem}
 @keyframes swipeFloat{from{transform:translateY(9px)}to{transform:translateY(-11px)}}
 @keyframes swipeChev{0%{opacity:.3;transform:translateY(3px)}100%{opacity:1;transform:translateY(-3px)}}
 @media(max-width:820px){
-  #story .step .card .hint{margin-top:14px;font-size:.76rem;letter-spacing:.16em}
-  #story .step .card .hint .chev{width:16px;height:27px}
+  /* En móvil la tarjeta es alta: la pista ocupa el hueco superior del cristal,
+     centrada, con el texto arriba y las flechitas en V debajo */
+  #story .step .card .hint{order:-1;flex:1 1 auto;align-self:stretch;margin:0 0 18px;align-items:center;justify-content:center;text-align:center;gap:10px;font-size:.9rem;letter-spacing:.2em}
+  #story .step .card .hint .chev{width:30px;height:52px}
   .lang-btn{font-size:.52rem;padding:5px 6px}
 }
 
+/* ── Justificado sin huecos: partición con guiones (según idioma) + última línea SIEMPRE a la izquierda ── */
+html{-webkit-hyphens:auto;hyphens:auto}
+body{-webkit-hyphens:auto;hyphens:auto}
+body p,body li,body h1,body h2,body h3,body dd,body dt,body blockquote,body .kicker,body .hint{text-align-last:left !important;-webkit-hyphens:auto;hyphens:auto;text-justify:inter-word}
 </style>
 </head>
 <body>
@@ -605,14 +611,14 @@ footer .logo{font-size:1.3rem}
     <div class="kicker">01 · Recibimos tu idea</div>
     <h2>Desde cero o actualización</h2>
     <p>¿Tienes un nuevo proyecto y deseas una web a la altura? Creémosla juntos. ¿Ya tienes página, pero hace años no la tocas y ya no te representa? La reconstruimos por completo para que vuelva a competir en el mercado.</p>
-    <div class="hint"><svg class="chev" viewBox="0 0 24 40" aria-hidden="true"><polyline points="2,2 12,11 22,2"/><polyline points="2,16 12,25 22,16"/><polyline points="2,30 12,39 22,30"/></svg><span>DESLIZA ARRIBA</span></div>
+    <div class="hint"><span>DESLIZA ARRIBA</span><svg class="chev" viewBox="0 0 24 40" aria-hidden="true"><polyline points="2,2 12,11 22,2"/><polyline points="2,16 12,25 22,16"/><polyline points="2,30 12,39 22,30"/></svg></div>
   </div></div>
 
   <div class="step"><div class="card">
     <div class="kicker">02 · Código en vivo</div>
     <h2>Programado a tu medida</h2>
     <p>¿Notaste cómo se mueve esta página? Así trabajamos: escribimos código real y exclusivo para tu marca, diseñado para enamorar a Google y dejar boquiabiertos a tus visitantes. Nada de copias genéricas, al menos que tu lo pidas.</p>
-    <div class="hint"><svg class="chev" viewBox="0 0 24 40" aria-hidden="true"><polyline points="2,2 12,11 22,2"/><polyline points="2,16 12,25 22,16"/><polyline points="2,30 12,39 22,30"/></svg><span>DESLIZA ARRIBA</span></div>
+    <div class="hint"><span>DESLIZA ARRIBA</span><svg class="chev" viewBox="0 0 24 40" aria-hidden="true"><polyline points="2,2 12,11 22,2"/><polyline points="2,16 12,25 22,16"/><polyline points="2,30 12,39 22,30"/></svg></div>
   </div></div>
 
   <div class="step"><div class="card">
