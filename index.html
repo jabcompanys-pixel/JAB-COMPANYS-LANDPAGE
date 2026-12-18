@@ -473,6 +473,54 @@ footer .logo{font-size:1.3rem}
   .pv-hint{font-size:.5rem;padding:5px 10px;letter-spacing:.05em}
   .tpl-card h3{font-size:.82rem}
 }
+
+/* ═══ MÓVIL (≤820px): glass alternando lados, paquetes 2 grupos de 2 compactos, catálogo 3 por fila ═══ */
+@media(max-width:820px){
+  /* Story: glass a la izquierda (el sujeto del fondo —portátil/robot— queda a la derecha),
+     tipografía compacta para que el fondo se vea arriba/abajo; el paso 01 va más alto para
+     que el mapeo scroll→frame deje 'Código en vivo' sobre el tramo del robot. */
+  #story .step{padding:60px 4vw 20px}
+  #story .step .card{width:84%;margin-left:0;margin-right:auto;padding:16px 18px}
+  #story .step .kicker{font-size:.78rem;margin-bottom:8px}
+  #story .step h2{font-size:1.02rem;margin-bottom:6px}
+  #story .step p{font-size:.9rem;line-height:1.45;margin-top:8px}
+  #story .step.homepage .card{min-height:0;padding:16px 18px}
+  #story .step.homepage h1{font-size:clamp(1.5rem,6.6vw,2.2rem)}
+  #story .step.homepage p{font-size:.92rem}
+  #story .step.homepage p.lead{font-size:1.02rem}
+  #story .step.homepage .hint{margin-top:12px}
+  #story .step:nth-child(2){min-height:147vh}
+  /* Paquetes: dos grupos de 2 (columna izq / columna der) compactos */
+  #paquetes{padding:14px 3vw 12px}
+  #paquetes .grid{flex-direction:row;gap:8px;align-items:flex-start}
+  #paquetes .pcol{flex:1 1 50%;gap:8px;min-width:0}
+  #paquetes .pcol-l{order:1;padding-top:0}
+  #paquetes .pcol-r{order:2}
+  #paquetes .pk{width:100%;padding:6px 7px;border-radius:12px}
+  #paquetes .pk .tag{font-size:.5rem;padding:1px 6px;top:-8px;right:6px;max-width:calc(100% - 12px);letter-spacing:.03em}
+  #paquetes .pk h3{font-size:.62rem}
+  #paquetes .pk p{font-size:.56rem;line-height:1.22}
+  #paquetes .price{font-size:.92rem;margin:2px 0 0}
+  #paquetes .price small{font-size:.54rem}
+  #paquetes .was{font-size:.5rem}
+  #paquetes .usd{font-size:.5rem}
+  #paquetes .pk li{font-size:.56rem;line-height:1.24;padding:1px 0}
+  #paquetes .pk .row{margin-top:5px;gap:4px}
+  #paquetes .pk .row .btn{font-size:.54rem;padding:3px 5px;flex:1 1 100%;border-radius:6px;letter-spacing:.02em}
+  /* Catálogo y referencias: filas de 3, la fila incompleta queda centrada */
+  #catalogo{padding:56px 3vw 20px}
+  #catalogo .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  #catalogo .grid > .tpl-card{flex:0 0 calc((100% - 16px)/3);max-width:calc((100% - 16px)/3);padding:6px 6px 7px;gap:5px;border-radius:12px}
+  #catalogo .tpl-card h3{font-size:.52rem;gap:3px;line-height:1.15}
+  #catalogo .tpl-card h3 .tpl-ico{font-size:.7rem}
+  #catalogo .tpl-card p{font-size:.48rem;line-height:1.25}
+  #catalogo .b-bar{padding:2px 4px;gap:3px}
+  #catalogo .b-bar > span:not(.m-lock){width:4px;height:4px}
+  #catalogo .b-bar em{font-size:.42rem;margin-left:3px}
+  #catalogo .tpl-count{font-size:.42rem;letter-spacing:.04em}
+  #catalogo .tpl-card .btn{padding:3px 5px;font-size:.46rem;white-space:normal;line-height:1.15}
+  #catalogo .tpl-meta{gap:3px;justify-content:center;flex-direction:column}
+}
 </style>
 </head>
 <body>
@@ -661,6 +709,7 @@ footer .logo{font-size:1.3rem}
 <script src="js/ScrollTrigger.min.js"></script>
 
 <script src="js/data.js"></script>
+<script src="js/track.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

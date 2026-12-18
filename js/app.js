@@ -23,6 +23,15 @@ let totalPx = 0;
 
 function frameURL(n){ return FRAME_DIR + 'frame_' + String(n).padStart(4, '0') + '.jpg'; }
 
+/* ── Guion de cámara (track de encuadre horizontal, js/track.js) ── */
+const TRACK = (window.__JAB_TRACK && window.__JAB_TRACK.length) ? window.__JAB_TRACK : null;
+function trackT(f){
+  if (!TRACK) return 0.5;
+  const x = Math.max(1, Math.min(TOTAL, f)) - 1;
+  const i = Math.floor(x), j = Math.min(TRACK.length - 1, i + 1), k = x - i;
+  return (TRACK[i] * (1 - k) + TRACK[j] * k) / 1000;
+}
+
 function loadFrame(n){
   if (cache.has(n)) return Promise.resolve(cache.get(n));
   if (inFlight.has(n)) return inFlight.get(n);
@@ -66,15 +75,32 @@ function preloadAround(n, dir){
   }
 }
 
+/* Pinta el frame sobre el canvas.
+   · Horizontal (escritorio): cover centrado, igual que siempre.
+   · Vertical (celular): ventana de alto completo que sigue al sujeto según
+     el guion de cámara (js/track.js → window.__JAB_TRACK).
+   · Usa píxeles CSS (innerWidth/innerHeight). Antes usaba canvas.width
+     (px de dispositivo) con el contexto ya escalado por dpr: en pantallas
+     dpr>1 eso duplicaba el zoom y hacía perder el fondo en el celular. */
+let curFrameF = LOOP_START;
 function drawCover(img){
-  const cw = canvas.width, ch = canvas.height;
-  const iw = img.naturalWidth || 2560, ih = img.naturalHeight || 1440;
-  const scale = Math.max(cw / iw, ch / ih);
-  const w = iw * scale, h = ih * scale;
+  const cw = innerWidth || canvas.clientWidth || canvas.width;
+  const ch = innerHeight || canvas.clientHeight || canvas.height;
+  const iw = img.naturalWidth || 1600, ih = img.naturalHeight || 900;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'medium';
   ctx.clearRect(0, 0, cw, ch);
-  ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+  if (cw / ch < 0.85) {                       // pantalla vertical: ventana con track
+    const scale = ch / ih;                    // cover por altura
+    const cropW = Math.min(iw, cw / scale);   // ancho de fuente visible
+    const maxLeft = Math.max(0, iw - cropW);
+    const t = Math.max(0, Math.min(1, trackT(curFrameF)));
+    ctx.drawImage(img, t * maxLeft, 0, cropW, ih, 0, 0, cw, ch);
+  } else {
+    const scale = Math.max(cw / iw, ch / ih);
+    const w = iw * scale, h = ih * scale;
+    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
 }
 
 let scrollY = 0, maxScroll = 1, lastY = 0;
@@ -138,6 +164,7 @@ function update(){
 
   // suavizado del fondo: el fotograma persigue al objetivo con inercia
   curFrame += (targetFrame - curFrame) * 0.08;
+  curFrameF = curFrame;
   let n = Math.round(curFrame);
   n = Math.max(1, Math.min(TOTAL, n));
 
@@ -151,6 +178,13 @@ function update(){
   }
   preloadAround(n, dir);
 }
+
+/* QA: estado del fondo */
+window.__bg = {
+  get frame(){ return curFrame; }, get target(){ return targetFrame; },
+  get n(){ return Math.round(curFrame); }, get track(){ return trackT(curFrameF); },
+  get portrait(){ return (innerWidth / innerHeight) < 0.85; }, get hasTrack(){ return !!TRACK; }
+};
 
 loadFrame(LOOP_START)
   .then(img => { drawCover(img); lastDrawn = img; update(); })
