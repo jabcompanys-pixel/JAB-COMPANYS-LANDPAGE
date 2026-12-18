@@ -4,6 +4,9 @@
    · Con scroll: avanza 119 → 1080 según la posición de scroll
    · Caché LRU + precarga de vecinos (no se pueden decodificar 1080 a la vez)
    ════════════════════════════════════════════════════════════════════════ */
+/* i18n: traductor con respaldo (ver js/i18n.js) */
+function __t(key, dflt){ return (window.__i18n && window.__i18n.t) ? window.__i18n.t(key, dflt) : (dflt != null ? dflt : key); }
+
 (function(){
 const FRAME_DIR = 'framesJAB/';
 const LOOP_START = 1, LOOP_END = 118;
@@ -523,12 +526,22 @@ function requestPreview(uid, force){
   return Promise.resolve(t.url);
 }
 
+function renderStats(){
+  if (!statsEl) return;
+  const total = CATEGORIES.reduce((a, c) => a + c.templates.length, 0);
+  statsEl.innerHTML =
+    '<span>' + total + ' ' + esc(__t('stats.templates', 'PLANTILLAS')) + '</span><span>' + CATEGORIES.length + ' ' + esc(__t('stats.sectors', 'SECTORES')) + '</span>' +
+    '<span>' + esc(__t('stats.repos', '3 REPOS OPEN SOURCE')) + '</span><span>' + esc(__t('stats.live', 'PREVIEW EN VIVO')) + '</span>';
+}
+
 /* ── Tarjetas por sector (iframe real escalado, aislado) ── */
 function buildCards(){
   grid.innerHTML = '';
   CATEGORIES.forEach(cat => {
     const n = cat.templates.length;
-    const plural = n === 1 ? ' plantilla' : ' plantillas';
+    const plural = n === 1 ? __t('cat.one', ' plantilla') : __t('cat.many', ' plantillas');
+    const catName = __t('cat.' + cat.id + '.name', cat.name);
+    const catDesc = __t('cat.' + cat.id + '.desc', cat.desc);
     const first = cat.templates[0];
     const card = document.createElement('article');
     card.className = 'glass tpl-card';
@@ -536,12 +549,12 @@ function buildCards(){
     card.innerHTML =
       '<div class="browser tpl-browser"><div class="b-bar"><span></span><span></span><span></span><em>' + esc(cat.id) + ' · preview</em></div>' +
       '<div class="tpl-shot" data-uid="' + esc(first.uid) + '">' +
-      '<iframe tabindex="-1" aria-hidden="true" sandbox="allow-scripts" referrerpolicy="no-referrer" loading="lazy" scrolling="no" title="Vista previa de ' + esc(cat.name) + '"></iframe>' +
+      '<iframe tabindex="-1" aria-hidden="true" sandbox="allow-scripts" referrerpolicy="no-referrer" loading="lazy" scrolling="no" title="' + esc(__t('cat.previewTitle', 'Vista previa de ')) + esc(catName) + '"></iframe>' +
       '</div></div>' +
-      '<h3><span class="tpl-ico">' + esc(cat.icon) + '</span>' + esc(cat.name) + '</h3>' +
-      '<p>' + esc(cat.desc) + '</p>' +
+      '<h3><span class="tpl-ico">' + esc(cat.icon) + '</span>' + esc(catName) + '</h3>' +
+      '<p>' + esc(catDesc) + '</p>' +
       '<div class="tpl-meta"><span class="tpl-count">' + n + plural + '</span>' +
-      '<button class="btn ver-cat" type="button" data-cat="' + esc(cat.id) + '">Ver demo scrolleable</button></div>';
+      '<button class="btn ver-cat" type="button" data-cat="' + esc(cat.id) + '">' + esc(__t('cat.see', 'Ver demo scrolleable')) + '</button></div>';
     grid.appendChild(card);
   });
   initShots();
@@ -643,8 +656,8 @@ function updateScale(){
 
 function updateHintText(){
   pvHint.textContent = window.innerWidth <= 820
-    ? '☝ DESLIZA PARA EXPLORAR · ‹ › OTRAS PLANTILLAS'
-    : '🖱 RUEDA O ARRASTRA PARA DESLIZAR · ← → CAMBIAR PLANTILLA · ESC CERRAR';
+    ? __t('hint.mobile', '☝ DESLIZA PARA EXPLORAR · ‹ › OTRAS PLANTILLAS')
+    : __t('hint.desktop', '🖱 RUEDA O ARRASTRA PARA DESLIZAR · ← → CAMBIAR PLANTILLA · ESC CERRAR');
 }
 
 function flashHint(){
@@ -663,9 +676,9 @@ async function loadTemplate(i){
   cur.uid = t.uid; cur.url = '';
   mSelect.value = String(cur.idx);
   mTitle.textContent = t.name;
-  mSrc.textContent = 'Fuente: ' + (t.source || 'repositorio open source') + ' · ' + cur.cat.name;
+  mSrc.textContent = __t('modal.source', 'Fuente: ') + (t.source || __t('modal.unknownSrc', 'repositorio open source')) + ' · ' + __t('cat.' + cur.cat.id + '.name', cur.cat.name);
   mCounter.textContent = (cur.idx + 1) + ' / ' + cur.list.length;
-  mUrl.textContent = 'demo estática · ' + (t.url || '');
+  mUrl.textContent = __t('modal.demoUrl', 'demo estática · ') + (t.url || '');
   pvLoading.classList.add('show');
   pvFrame.classList.remove('loaded');
   flashHint();
@@ -705,7 +718,7 @@ function openModal(catId, idx){
   if (!cat || !cat.templates.length) return;
   cur.cat = cat; cur.list = cat.templates; cur.idx = 0;
   mIco.textContent = cat.icon;
-  mCat.textContent = cat.name;
+  mCat.textContent = __t('cat.' + cat.id + '.name', cat.name);
   mSelect.innerHTML = cat.templates.map((t, i) => '<option value="' + i + '">' + esc(t.name) + '</option>').join('');
   modal.classList.add('open');
   document.documentElement.classList.add('modal-open');
@@ -810,17 +823,30 @@ Promise.resolve(window.__JAB_CATALOG || fetch('catalog.json').then(r => {
     CATEGORIES = (data.categories || []).filter(c => c.templates && c.templates.length);
     byId = {}; byUid = {};
     CATEGORIES.forEach(c => { byId[c.id] = c; c.templates.forEach(t => { byUid[t.uid] = t; }); });
-    const total = CATEGORIES.reduce((a, c) => a + c.templates.length, 0);
-    if (statsEl) statsEl.innerHTML =
-      '<span>' + total + ' PLANTILLAS</span><span>' + CATEGORIES.length + ' SECTORES</span>' +
-      '<span>3 REPOS OPEN SOURCE</span><span>PREVIEW EN VIVO</span>';
+    renderStats();
     buildCards();
   })
   .catch(err => {
     console.warn('[JAB] catálogo:', err && err.message ? err.message : err);
-    grid.innerHTML = '<div class="glass" style="padding:16px"><h3>No se pudo cargar el catálogo</h3>' +
-      '<p>No se pudo cargar <code>catalog.json</code>. Sirve la web por HTTP (GitHub Pages o un servidor estático), no con <code>file://</code>.</p></div>';
+    grid.innerHTML = '<div class="glass" style="padding:16px"><h3>' + esc(__t('err.title', 'No se pudo cargar el catálogo')) + '</h3>' +
+      '<p>' + __t('err.body', 'No se pudo cargar <code>catalog.json</code>. Sirve la web por HTTP (GitHub Pages o un servidor estático), no con <code>file://</code>.') + '</p></div>';
   });
+
+/* i18n: al cambiar de idioma, re-renderizar los textos dinámicos del catálogo/modal */
+updateHintText();
+if (window.__i18n && window.__i18n.onChange) window.__i18n.onChange(function(){
+  renderStats();
+  if (CATEGORIES.length) buildCards();
+  updateHintText();
+  if (cur.cat) {
+    mCat.textContent = __t('cat.' + cur.cat.id + '.name', cur.cat.name);
+    if (cur.list.length && cur.list[cur.idx]) {
+      const tpl = cur.list[cur.idx];
+      mSrc.textContent = __t('modal.source', 'Fuente: ') + (tpl.source || __t('modal.unknownSrc', 'repositorio open source')) + ' · ' + __t('cat.' + cur.cat.id + '.name', cur.cat.name);
+      mUrl.textContent = __t('modal.demoUrl', 'demo estática · ') + (tpl.url || '');
+    }
+  }
+});
 
 /* QA / pruebas */
 window.__catalogo = {
@@ -971,12 +997,15 @@ window.__catalogo = {
      se recalculan con el precio en COP (data-cop) dividido por la tasa.
    ════════════════════════════════════════════════════════════════════════ */
 (function(){
-  const ref = document.getElementById('fxRef');
-  const vals = Array.from(document.querySelectorAll('.usd-val[data-cop]'));
+  /* ref y vals se consultan en cada applyFx: al cambiar de idioma el HTML se
+     reemplaza y los nodos de #fxRef / .usd-val son nuevos */
+  let ref = null, vals = [];
   const fmtCop = new Intl.NumberFormat('es-CO');
   const fmtUsd = new Intl.NumberFormat('en-US');
   const fmtRate = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 4 });
   function applyFx(d){
+    ref = document.getElementById('fxRef');
+    vals = Array.from(document.querySelectorAll('.usd-val[data-cop]'));
     const rate = Number(d && d.rate);
     if (!isFinite(rate) || rate <= 0) return false;
     if (ref) ref.textContent = '~$' + fmtCop.format(Math.round(rate));
