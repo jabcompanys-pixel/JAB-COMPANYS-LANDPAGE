@@ -295,7 +295,7 @@ const MAP = [
  ],
  [
   "footer small",
-  "© 2026 JAB COMPANYS — Prices valid for 2026."
+  "© 2026 JAB COMPANYS <span class=\"desk-only\">— Prices valid for 2026.</span>"
  ],
  [
   ".m-lock",

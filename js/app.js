@@ -139,10 +139,67 @@ function nearestLoaded(n){
   return best;
 }
 
+/* ── Mapa scroll→fotograma (SOLO MÓVIL) ─────────────────────────────────
+   La historia móvil es más corta (hero 100vh + pasos 01–03 a 80vh) y las
+   secciones tienen su propio aire. Para que el fondo siga encajando igual
+   que antes (robot en 01, robot en el portátil en 02, portátil en 03 y los
+   mismos tramos en las secciones), en móvil el fotograma se interpola entre
+   anclas: pausa (tarjeta 100 % visible) de cada paso → mismos frames de
+   siempre; inicio de #servicios / #paquetes / #catalogo → mismos frames;
+   final de página → frame TOTAL. En escritorio FMAP = null (mapeo lineal). */
+let FMAP = null, fmapSH = -1, fmapVW = -1;
+function layoutTop(el){ let t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+function buildFM(){
+  if (!(window.matchMedia && window.matchMedia('(max-width:820px)').matches)) { FMAP = null; return; }
+  const vh = innerHeight;
+  const steps = [...document.querySelectorAll('#story .step')];
+  if (steps.length < 4) { FMAP = null; return; }
+  const SH = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0);
+  const mx = Math.max(1, SH - vh);
+  const HOLD_FRAMES = [null, [218, 322], [378, 459], [498, 578]];
+  const arr = [[0, SCROLL_START]];
+  for (let i = 1; i < 4; i++) {
+    const st = steps[i];
+    if (!st || !HOLD_FRAMES[i]) continue;
+    const top = layoutTop(st), h = st.offsetHeight;
+    arr.push([top - 0.32 * vh, HOLD_FRAMES[i][0]]);
+    arr.push([top + h - 0.82 * vh, HOLD_FRAMES[i][1]]);
+  }
+  [['servicios', 654.5], ['paquetes', 779.5], ['catalogo', 890.2]].forEach(([id, fr]) => {
+    const el = document.getElementById(id);
+    if (el) arr.push([layoutTop(el), fr]);
+  });
+  arr.push([mx, TOTAL]);
+  arr.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const [yRaw, fr] of arr) {
+    const y = Math.max(0, Math.min(mx, yRaw));
+    if (!out.length) { out.push([y, fr]); continue; }
+    const prev = out[out.length - 1];
+    if (y <= prev[0] + 1 || fr <= prev[1]) continue;
+    out.push([y, fr]);
+  }
+  FMAP = out;
+}
+function mapFrame(y){
+  const a = FMAP;
+  if (!a || !a.length) return SCROLL_START;
+  if (y <= a[0][0]) return a[0][1];
+  for (let i = 1; i < a.length; i++) {
+    if (y <= a[i][0]) {
+      const p = a[i - 1], q = a[i];
+      return p[1] + (q[1] - p[1]) * (y - p[0]) / Math.max(1, q[0] - p[0]);
+    }
+  }
+  return a[a.length - 1][1];
+}
+
 function update(){
   requestAnimationFrame(update);
   const now = performance.now();
-  maxScroll = Math.max(1, (document.documentElement.scrollHeight || document.body.scrollHeight) - innerHeight);
+  const SHnow = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0);
+  if (SHnow !== fmapSH || innerWidth !== fmapVW) { fmapSH = SHnow; fmapVW = innerWidth; buildFM(); }
+  maxScroll = Math.max(1, SHnow - innerHeight);
 
   const inIdle = scrollY < innerHeight * 0.15;
   const dir = inIdle ? 1 : (scrollY > lastY ? 1 : -1);
@@ -160,6 +217,8 @@ function update(){
       }
     }
     targetFrame = Math.round(idlePos);
+  } else if (FMAP) {
+    targetFrame = mapFrame(scrollY);
   } else {
     const prog = Math.min(1, Math.max(0, scrollY / maxScroll));
     targetFrame = SCROLL_START + (TOTAL - SCROLL_START) * prog;
@@ -414,25 +473,55 @@ document.getElementById('menuBtn').onclick = () => document.getElementById('nav'
     // Los pasos 01–03 entran desde el lado CONTRARIO al que ocupan:
     // tarjeta a la derecha (.step.right) → entra desde la izquierda; a la
     // izquierda → entra desde la derecha.
-    gsap.utils.toArray('.step').forEach(step => {
-      const esHome = step.classList.contains('homepage');
-      const aLaDerecha = step.classList.contains('right');
-      const signo = aLaDerecha ? -1 : 1;            // +1 → desde la derecha · -1 → desde la izquierda
-      const desplazamiento = () => Math.min(360, window.innerWidth * 0.36);
-      const xEntrada = () => signo * desplazamiento();
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: step, start: 'top 82%', end: 'bottom 18%', scrub: 0.6, invalidateOnRefresh: true }
+    // Escritorio (>820px): exactamente igual que siempre
+    //   (in 1 · hold 1.4 · out 1 · start 'top 82%' · end 'bottom 18%').
+    // Móvil (≤820px): el hero mide 100vh y los pasos 01–03 80vh. Cada paso usa
+    //   in 1 · hold 1 (hero) o 0.6 (80vh) · out 1 · start 'top 82%' · end 'bottom 32%'
+    //   → los fundidos de entrada y salida duran 0.5vh cada uno y el centro del
+    //   fundido de salida de una tarjeta coincide con el centro del de entrada
+    //   de la siguiente: cuando una está al 50 %, la siguiente ya está al 50 %
+    //   (relevo "fantasma" 50/50 entre hero→01, 01→02 y 02→03).
+    const buildSteps = (isMob) => {
+      gsap.utils.toArray('.step').forEach(step => {
+        const esHome = step.classList.contains('homepage');
+        const aLaDerecha = step.classList.contains('right');
+        const signo = aLaDerecha ? -1 : 1;            // +1 → desde la derecha · -1 → desde la izquierda
+        const desplazamiento = () => Math.min(360, window.innerWidth * 0.36);
+        const xEntrada = () => signo * desplazamiento();
+        // Móvil: hold = 2·(alto del paso / vh) − 1 → una unidad de timeline = 0.5vh,
+        // así entrada y salida duran 0.5vh exactos aunque la tarjeta haga crecer
+        // el paso (p. ej. en pantallas de 320 px). Hero 100vh → hold 1; 80vh → 0.6.
+        const hold = isMob ? Math.max(0.2, 2 * (step.offsetHeight / innerHeight) - 1) : 1.4;
+        // Posición de maquetación real (offsetTop encadenado): ignora el
+        // transform y/x que GSAP aplica al paso, para que los fundidos queden
+        // exactamente enfrentados (50/50) y alineados con el mapa de frames.
+        const layTop = (el) => { let t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; };
+        const tl = gsap.timeline({
+          scrollTrigger: isMob
+            ? { trigger: step,
+                start: () => layTop(step) - 0.82 * innerHeight,
+                end: () => layTop(step) + step.offsetHeight - 0.32 * innerHeight,
+                scrub: 0.6, invalidateOnRefresh: true }
+            : { trigger: step, start: 'top 82%', end: 'bottom 18%', scrub: 0.6, invalidateOnRefresh: true }
+        });
+        if (esHome) {
+          tl.fromTo(step, { autoAlpha: 0, y: 46 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'none' })
+            .to(step, { autoAlpha: 1, duration: hold })
+            .to(step, { autoAlpha: 0, y: -46, duration: 1, ease: 'none' });
+        } else {
+          tl.fromTo(step, { autoAlpha: 0, x: xEntrada, y: 22 }, { autoAlpha: 1, x: 0, y: 0, duration: 1, ease: 'none' })
+            .to(step, { autoAlpha: 1, duration: hold })
+            .to(step, { autoAlpha: 0, y: -46, duration: 1, ease: 'none' });
+        }
       });
-      if (esHome) {
-        tl.fromTo(step, { autoAlpha: 0, y: 46 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'none' })
-          .to(step, { autoAlpha: 1, duration: 1.4 })
-          .to(step, { autoAlpha: 0, y: -46, duration: 1, ease: 'none' });
-      } else {
-        tl.fromTo(step, { autoAlpha: 0, x: xEntrada, y: 22 }, { autoAlpha: 1, x: 0, y: 0, duration: 1, ease: 'none' })
-          .to(step, { autoAlpha: 1, duration: 1.4 })
-          .to(step, { autoAlpha: 0, y: -46, duration: 1, ease: 'none' });
-      }
-    });
+    };
+    if (typeof gsap.matchMedia === 'function') {
+      const mm = gsap.matchMedia();
+      mm.add('(max-width:820px)', () => { buildSteps(true); });
+      mm.add('(min-width:821px)', () => { buildSteps(false); });
+    } else {
+      buildSteps(window.matchMedia('(max-width:820px)').matches);
+    }
 
     // Servicios: dos columnas alternadas (izq/der). Cada rectángulo entra
     // deslizándose desde su lado y su borde se va iluminando con --lit 0→1.
